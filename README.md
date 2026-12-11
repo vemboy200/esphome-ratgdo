@@ -67,6 +67,6 @@ The `id` must match the `id` of the existing `ratgdo` component in your config (
 
 ### Motion sensor never turns on (Security+ 2.0)
 
-The motion binary sensor reports motion detected by a motion-detecting wall control, such as the LiftMaster 880LMW Smart Control Panel. The ratgdo itself has no motion sensor. If the wall control's motion sensor is turned off, the opener never sends motion events and the sensor stays clear.
+The ratgdo has no motion sensor of its own. It is wired to the opener's red and white terminals alongside the wall control, so it hears the packets the wall control sends to the opener. When a motion-detecting wall control (such as the LiftMaster 880LMW, 881LMW or 886LMW) sees motion, it sends a motion packet so the opener turns on its light, and the ratgdo reports that packet as motion. If the wall control's motion sensor is turned off, or the wall control has none, no motion packets are sent and the sensor stays clear.
 
 To fix this, turn the motion sensor back on in the wall control's settings. On the 880LMW it is under LIGHT SETTINGS in the Settings menu. Each detection shows as a short pulse of about 3 seconds. With the motion sensor on, the wall control also turns on the opener light when it detects motion. See [#119](https://github.com/ratgdo/esphome-ratgdo/issues/119).
