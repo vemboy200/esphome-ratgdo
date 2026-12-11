@@ -67,6 +67,8 @@ The `id` must match the `id` of the existing `ratgdo` component in your config (
 
 ### Motion sensor never turns on (Security+ 2.0)
 
-The ratgdo has no motion sensor of its own. It is wired to the opener's red and white terminals alongside the wall control, so it hears the packets the wall control sends to the opener. When a motion-detecting wall control (such as the LiftMaster 880LMW, 881LMW or 886LMW) sees motion, it sends a motion packet so the opener turns on its light, and the ratgdo reports that packet as motion. If the wall control's motion sensor is turned off, or the wall control has none, no motion packets are sent and the sensor stays clear.
+Neither the ratgdo nor the garage door opener has a motion sensor of its own; the sensor is in the wall control. (The v3.2 Disco's extra sensor is a laser distance sensor used for the vehicle entities, not for motion.) The ratgdo is wired to the opener's red and white terminals alongside the wall control, so it hears the packets the wall control sends to the opener. When a motion-detecting Security+ 2.0 wall control (such as the LiftMaster 880LMW, 881LMW or 886LMW) sees motion, it sends a motion packet so the opener turns on its light, and the ratgdo reports that packet as motion. If the wall control's motion sensor is turned off, or the wall control has none, no motion packets are sent and the sensor stays clear.
 
 To fix this, turn the motion sensor back on in the wall control's settings. On the 880LMW it is under LIGHT SETTINGS in the Settings menu. Each detection shows as a short pulse of about 3 seconds. With the motion sensor on, the wall control also turns on the opener light when it detects motion. See [#119](https://github.com/ratgdo/esphome-ratgdo/issues/119).
+
+On Security+ 1.0 there is no separate motion packet: the ratgdo reports motion when it sees a light toggle while the light is off, so a light button press also counts as motion.
