@@ -5,8 +5,8 @@ esphome:
 external_components:
   - source:
       type: git
-      url: https://github.com/ratgdo/esphome-ratgdo
-      ref: main
+      url: https://github.com/vemboy200/esphome-ratgdo
+      ref: battery-charging-test
     refresh: 1s
   # - source:
   #     type: local
