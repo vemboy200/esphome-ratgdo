@@ -108,6 +108,12 @@ namespace secplus2 {
             synced = false;
         }
 
+        // Not every opener has a backup battery and one without it may never
+        // answer, so ask but do not hold up the sync waiting for a reply
+        if (*this->ratgdo_->battery_state == BatteryState::UNKNOWN) {
+            this->send_command(Command(CommandType::GET_BATTERY, 5));
+        }
+
         if (synced) {
             return;
         }
@@ -434,7 +440,11 @@ namespace secplus2 {
             }
             this->ratgdo_->received(pdc);
         } else if (cmd.type == CommandType::BATTERY_STATUS) {
-            this->ratgdo_->received(to_BatteryState(cmd.byte1, BatteryState::UNKNOWN));
+            const BatteryState state = to_BatteryState(cmd.byte1, BatteryState::UNKNOWN);
+            if (state == BatteryState::UNKNOWN && cmd.byte1 != 0) {
+                ESP_LOGI(TAG, "Unrecognized battery state byte1=%02x byte2=%02x nibble=%01x", cmd.byte1, cmd.byte2, cmd.nibble);
+            }
+            this->ratgdo_->received(state);
         }
 
         ESP_LOG1(TAG, "Done handle command: %s", LOG_STR_ARG(CommandType_to_string(cmd.type)));

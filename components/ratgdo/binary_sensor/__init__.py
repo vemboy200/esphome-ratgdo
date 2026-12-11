@@ -33,6 +33,7 @@ TYPES = {
     "motor": SensorType.RATGDO_SENSOR_MOTOR,
     "button": SensorType.RATGDO_SENSOR_BUTTON,
     "manually_operated": SensorType.RATGDO_SENSOR_MANUALLY_OPERATED,
+    "battery_charging": SensorType.RATGDO_SENSOR_BATTERY_CHARGING,
     "vehicle_detected": SensorType.RATGDO_SENSOR_VEHICLE_DETECTED,
     "vehicle_arriving": SensorType.RATGDO_SENSOR_VEHICLE_ARRIVING,
     "vehicle_leaving": SensorType.RATGDO_SENSOR_VEHICLE_LEAVING,

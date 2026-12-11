@@ -122,6 +122,12 @@ binary_sensor:
     name: "Motor"
     device_class: running
     entity_category: diagnostic
+  - platform: ratgdo
+    type: battery_charging
+    id: ${id_prefix}_battery_charging
+    name: "Battery charging"
+    device_class: battery_charging
+    entity_category: diagnostic
   - platform: gpio
     id: "${id_prefix}_dry_contact_open"
     pin:

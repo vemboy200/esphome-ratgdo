@@ -9,8 +9,10 @@ ESPHOME_LOG_TAG(TAG, "ratgdo.binary_sensor");
 
 void RATGDOBinarySensor::setup()
 {
-    // Initialize all sensors to false except motor (which doesn't set initial state)
-    if (this->binary_sensor_type_ != SensorType::RATGDO_SENSOR_MOTOR) {
+    // Initialize all sensors to false except motor and battery charging, which
+    // stay unknown until the opener reports them
+    if (this->binary_sensor_type_ != SensorType::RATGDO_SENSOR_MOTOR
+        && this->binary_sensor_type_ != SensorType::RATGDO_SENSOR_BATTERY_CHARGING) {
         this->publish_initial_state(false);
     }
 
@@ -33,6 +35,15 @@ void RATGDOBinarySensor::setup()
     case SensorType::RATGDO_SENSOR_BUTTON:
         this->parent_->subscribe_button_state([this](ButtonState state) {
             this->publish_state(state == ButtonState::PRESSED);
+        });
+        break;
+    case SensorType::RATGDO_SENSOR_BATTERY_CHARGING:
+        this->parent_->subscribe_battery_state([this](BatteryState state) {
+            if (state == BatteryState::UNKNOWN) {
+                this->invalidate_state();
+            } else {
+                this->publish_state(state == BatteryState::CHARGING);
+            }
         });
         break;
 #ifdef RATGDO_USE_ENCODER
@@ -81,6 +92,9 @@ void RATGDOBinarySensor::dump_config()
         break;
     case SensorType::RATGDO_SENSOR_BUTTON:
         ESP_LOGCONFIG(TAG, "  Type: Button");
+        break;
+    case SensorType::RATGDO_SENSOR_BATTERY_CHARGING:
+        ESP_LOGCONFIG(TAG, "  Type: Battery Charging");
         break;
 #ifdef RATGDO_USE_ENCODER
     case SensorType::RATGDO_SENSOR_MANUALLY_OPERATED:
