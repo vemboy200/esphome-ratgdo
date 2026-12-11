@@ -64,3 +64,9 @@ ratgdo:
 ```
 
 The `id` must match the `id` of the existing `ratgdo` component in your config (e.g. `ratgdov25` for v2.5 boards). This setting tells the obstruction sensor to treat LOW as the "asleep" state instead of the ESP32 default of HIGH.
+
+### Motion sensor never turns on (Security+ 2.0)
+
+The motion binary sensor reports motion detected by a motion-detecting wall control, such as the LiftMaster 880LMW Smart Control Panel. The ratgdo itself has no motion sensor. If the wall control's motion sensor is turned off, the opener never sends motion events and the sensor stays clear.
+
+To fix this, turn the motion sensor back on in the wall control's settings. On the 880LMW it is under LIGHT SETTINGS in the Settings menu. Each detection shows as a short pulse of about 3 seconds. With the motion sensor on, the wall control also turns on the opener light when it detects motion. See [#119](https://github.com/ratgdo/esphome-ratgdo/issues/119).
