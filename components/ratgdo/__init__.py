@@ -108,6 +108,7 @@ OPTIONAL_OBSERVABLES = (
     "button_state",
     "motion_state",
     "learn_state",
+    "battery_state",
 )
 
 
