@@ -164,7 +164,11 @@ void Secplus2::handle_command(const Command& cmd)
     } else if (cmd.type() == CommandType::OPENINGS || cmd.type() == CommandType::PAIRED_DEVICES) {
         this->count_received(cmd);
     } else if (cmd.type() == CommandType::BATTERY_STATUS) {
-        this->ratgdo_->received(to_BatteryState(cmd.byte1, BatteryState::UNKNOWN));
+        const BatteryState state = to_BatteryState(cmd.byte1, BatteryState::UNKNOWN);
+        if (state == BatteryState::UNKNOWN && cmd.byte1 != 0) {
+            ESP_LOGI(TAG, "Unrecognized battery state byte1=%02x byte2=%02x nibble=%01x", cmd.byte1, cmd.byte2, cmd.nibble());
+        }
+        this->ratgdo_->received(state);
     } else {
         this->ttc_received(cmd); // ignores anything not TTC
     }

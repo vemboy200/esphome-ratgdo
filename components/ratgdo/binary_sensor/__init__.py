@@ -25,6 +25,7 @@ TYPES = {
     "obstruction": ("ObstructionState", "OBSTRUCTED"),
     "motor": ("MotorState", "ON"),
     "button": ("ButtonState", "PRESSED"),
+    "battery_charging": ("BatteryState", "CHARGING"),
     "manually_operated": ("ManuallyOperatedState", "YES"),
     "vehicle_detected": ("VehicleDetectedState", "YES"),
     "vehicle_arriving": ("VehicleArrivingState", "YES"),
@@ -49,6 +50,7 @@ _OBSERVED = {
     "obstruction": "obstruction_state",
     "motor": "motor_state",
     "button": "button_state",
+    "battery_charging": "battery_state",
     "manually_operated": "manually_operated",
     "vehicle_detected": "vehicle_detected",
     "vehicle_arriving": "vehicle_arriving",
@@ -88,8 +90,8 @@ async def to_code(config):
     publisher.add(hub, parent_ref(var).publish_state(is_on))
     if sensor_type == "vehicle_detected":
         publisher.add(hub, parent_ref(hub).presence_change(is_on))
-    # The motor sensor stays unknown until the opener reports it
-    if sensor_type != "motor":
+    # The motor and battery sensors stay unknown until the opener reports them
+    if sensor_type not in ("motor", "battery_charging"):
         ENTITY_SETUP.add(hub, parent_ref(var).publish_initial_state(False))
     add_entity_dump(
         hub,

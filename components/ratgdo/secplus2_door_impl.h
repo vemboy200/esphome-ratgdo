@@ -127,6 +127,10 @@ bool Secplus2Door<Host>::sync_pass()
     synced &= this->sync_paired_(*ratgdo->paired_keypads, PairedDevice::KEYPAD);
     synced &= this->sync_paired_(*ratgdo->paired_wall_controls, PairedDevice::WALL_CONTROL);
     synced &= this->sync_paired_(*ratgdo->paired_accessories, PairedDevice::ACCESSORY);
+    if (*ratgdo->battery_state == BatteryState::UNKNOWN) {
+        // Not every opener has a battery, so the sync does not wait for the answer
+        this->queue_command(Command(CommandType::GET_BATTERY, BATTERY_NIBBLE));
+    }
     return !synced;
 }
 

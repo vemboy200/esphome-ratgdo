@@ -14,7 +14,8 @@ ENUM_SPARSE(CommandType, uint16_t,
     (STATUS, 0x081),
     (OBST_1, 0x084), // sent when an obstruction happens?
     (OBST_2, 0x085), // sent when an obstruction happens?
-    (BATTERY_STATUS, 0x09d),
+    (GET_BATTERY, 0x09c), // nibble 5, same as homekit-ratgdo; answered by BATTERY_STATUS
+    (BATTERY_STATUS, 0x09d), // byte1 is a BatteryState
     (TTC_GET_STATE, 0x0a0),
     (TTC_STATE, 0x0a1), // byte1 is a TtcState
 
@@ -115,6 +116,9 @@ inline Command ttc_set_limit_command(uint16_t seconds)
 {
     return ttc_command(CommandType::TTC_SET_LIMIT, static_cast<uint8_t>(seconds >> 8), static_cast<uint8_t>(seconds & 0xff));
 }
+
+// The nibble homekit-ratgdo asks for the battery state with
+static constexpr uint8_t BATTERY_NIBBLE = 5;
 
 // LEARN nibbles, as the wall control's learn button sends them
 static constexpr uint8_t LEARN_NIBBLE_IDLE = 0;

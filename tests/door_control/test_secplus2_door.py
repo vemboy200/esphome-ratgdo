@@ -9,6 +9,7 @@ from collections.abc import Callable
 import pytest
 
 from .door import (
+    BATTERY_QUERY_PACKET,
     CLOSE,
     DOOR_ACTION,
     GET_OPENINGS,
@@ -351,6 +352,7 @@ def test_sync_queues_every_missing_query(sp2: Door) -> None:
             f"{1300 + 150 * kind} GET_PAIRED_DEVICES nibble={kind} byte1=0 byte2=0 code={kind + 2}"
             for kind in range(5)
         ),
+        f"2050 {BATTERY_QUERY_PACKET} code=7",
     ]
 
 
@@ -364,6 +366,7 @@ def test_sync_retry_does_not_duplicate_queued_queries(sp2: Door) -> None:
         STATUS_QUERY_PACKET,
         "GET_OPENINGS nibble=0 byte1=0 byte2=0",
         *(f"GET_PAIRED_DEVICES nibble={kind} byte1=0 byte2=0" for kind in range(5)),
+        BATTERY_QUERY_PACKET,
     ]
 
 
@@ -376,13 +379,41 @@ def test_sync_asks_for_paired_devices_while_openings_reads_zero(sp2: Door) -> No
     assert sp2.transmits(m, codes=False) == [
         "GET_OPENINGS nibble=0 byte1=0 byte2=0",
         *(f"GET_PAIRED_DEVICES nibble={kind} byte1=0 byte2=0" for kind in range(5)),
+        BATTERY_QUERY_PACKET,
     ]
+
+
+FULL = 8  # BatteryState
 
 
 def answer_sync(sp2: Door) -> None:
     sp2.sp2_status("CLOSED").openings(12)
     for kind in range(5):
         sp2.paired(kind, 1)
+    sp2.battery(FULL)
+
+
+def test_sync_does_not_wait_for_the_battery(sp2: Door) -> None:
+    """An opener without a battery may never answer: that neither holds up the sync nor moves
+    the rolling code on."""
+    sp2.sync_start().sync_pass()
+    sp2.wait(1500).sp2_status("CLOSED").openings(12)
+    for kind in range(5):
+        sp2.paired(kind, 1)
+    sp2.wait(1500)
+    m = sp2.mark()
+    assert not sp2.sync_pass()
+    assert sp2.logs("rolling code", m) == []
+
+
+def test_sync_leaves_a_known_battery_alone(sp2: Door) -> None:
+    sp2.battery(FULL)
+    m = sp2.mark()
+    sp2.sync_start().sync_pass()
+    sp2.wait(2000)
+    sent = sp2.transmits(m, codes=False)
+    assert STATUS_QUERY_PACKET in sent
+    assert BATTERY_QUERY_PACKET not in sent
 
 
 def test_sync_the_opener_answers_keeps_the_rolling_code(sp2: Door) -> None:
@@ -406,8 +437,8 @@ def test_unanswered_sync_moves_the_code_on_once_before_the_retry(sp2: Door) -> N
     sp2.sync_pass()
     sp2.wait(1500)
     sent = sp2.transmits(m)
-    assert sent[0] == f"{STATUS_QUERY_PACKET} code=67"
-    assert sent[7] == f"{STATUS_QUERY_PACKET} code=74"
+    assert sent[0] == f"{STATUS_QUERY_PACKET} code=68"
+    assert sent[8] == f"{STATUS_QUERY_PACKET} code=76"
     assert sp2.log_texts("rolling code", m) == ["W Sync unanswered, rolling code +60"]
 
 
@@ -428,7 +459,7 @@ def test_unrequested_status_between_sync_passes_keeps_the_code(sp2: Door) -> Non
     m = sp2.mark()
     sp2.sync_pass()
     sp2.wait(1500)
-    assert sp2.transmits(m)[0] == "GET_OPENINGS nibble=0 byte1=0 byte2=0 code=7"
+    assert sp2.transmits(m)[0] == "GET_OPENINGS nibble=0 byte1=0 byte2=0 code=8"
     assert sp2.logs("rolling code", m) == []
 
 

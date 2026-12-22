@@ -13,7 +13,7 @@ namespace esphome::ratgdo::secplus2 {
 // in order. A newer door command, or absolute light or lock command, replaces the queued one
 class CommandQueue {
 public:
-    // Commands other than the door's: fits a clear of all paired devices (10) or a boot sync (7)
+    // Commands other than the door's: fits a clear of all paired devices (10) or a boot sync (8)
     static constexpr uint8_t SIZE = 10;
 
     enum class Kind : uint8_t {

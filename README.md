@@ -91,7 +91,7 @@ On a v2.0 board with an ESP8266, some wall panels [lose their clock or pairing](
 | Motion, wall button | ✓ | ✓ | |
 | Auto close | ✓ | | |
 | Learn mode, paired devices | ✓ | | |
-| Openings counter, motor | ✓ | | |
+| Openings counter, motor, battery charging | ✓ | | |
 
 What each entity does is described in the [web UI guide](https://ratgdo.github.io/esphome-ratgdo/webui_documentation.html).
 

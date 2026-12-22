@@ -829,6 +829,10 @@ class Door:
         self.lib.dc_sp2_paired(self.h, kind, count)
         return self
 
+    def battery(self, state: int) -> Door:
+        """Security+ 2.0: a BATTERY_STATUS packet, the BatteryState in byte1 (6 charging, 8 full)."""
+        return self.sp2_arrive(BATTERY_STATUS, 0, state)
+
     def count(self, which: int) -> int:
         """Security+ 2.0: a paired device count as stored, by PairedDevice; 5 the openings."""
         return int(self.lib.dc_sp2_counts(self.h, which))
@@ -1077,6 +1081,8 @@ LEARN = 0x181
 LOCK = 0x18C
 DOOR_ACTION = 0x280
 LIGHT = 0x281
+GET_BATTERY = 0x09C
+BATTERY_STATUS = 0x09D
 GET_PAIRED_DEVICES = 0x307
 CLEAR_PAIRED_DEVICES = 0x30D
 TTC_SET_LIMIT = 0x402
@@ -1088,7 +1094,7 @@ TTC_LIMIT = 0x401
 TTC_COUNTDOWN = 0x40A
 # The types Door.sp2_arrive() accepts: those the harness passes on as Secplus2 would
 SP2_ARRIVE_TYPES = frozenset(
-    {TTC_STATE, TTC_LIMIT, TTC_COUNTDOWN, TTC_SET_LIMIT, TTC_GET_STATE}
+    {BATTERY_STATUS, TTC_STATE, TTC_LIMIT, TTC_COUNTDOWN, TTC_SET_LIMIT, TTC_GET_STATE}
 )
 # TtcState (ratgdo_state.h), the byte1 of a TTC_STATE packet
 TTC_ENABLED_COUNTING = 0x02
@@ -1128,6 +1134,8 @@ SP2_CONSTANTS = {
     "LOCK": LOCK,
     "DOOR_ACTION": DOOR_ACTION,
     "LIGHT": LIGHT,
+    "GET_BATTERY": GET_BATTERY,
+    "BATTERY_STATUS": BATTERY_STATUS,
     "GET_PAIRED_DEVICES": GET_PAIRED_DEVICES,
     "CLEAR_PAIRED_DEVICES": CLEAR_PAIRED_DEVICES,
     "TTC_SET_LIMIT": TTC_SET_LIMIT,
@@ -1258,6 +1266,8 @@ def press_nibble(packet: str) -> int:
 
 # A status query as transmits(codes=False) shows it
 STATUS_QUERY_PACKET = "GET_STATUS nibble=0 byte1=0 byte2=0"
+# The battery query a sync sends, with the nibble homekit-ratgdo uses
+BATTERY_QUERY_PACKET = "GET_BATTERY nibble=5 byte1=0 byte2=0"
 # A TTC state query and the hold toggle (byte1 4, as an 880LM wall control sends HOLD and REL)
 TTC_QUERY_PACKET = "TTC_GET_STATE nibble=1 byte1=0 byte2=0"
 HOLD_TOGGLE_PACKET = "TTC_ACTION nibble=1 byte1=4 byte2=0"

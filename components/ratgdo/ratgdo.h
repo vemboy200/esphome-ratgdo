@@ -143,6 +143,7 @@ namespace scheduler_ids {
         DEFER_BUTTON_STATE,
         DEFER_MOTION_STATE,
         DEFER_LEARN_STATE,
+        DEFER_BATTERY_STATE,
         DEFER_TTC_STATE,
         DEFER_TTC_LIMIT,
         DEFER_TTC_COUNTDOWN,
@@ -250,6 +251,7 @@ public:
     single_observable<ButtonState, RATGDO_BUTTON_STATE_OBSERVED> button_state { ButtonState::UNKNOWN };
     single_observable<MotionState, RATGDO_MOTION_STATE_OBSERVED> motion_state { MotionState::UNKNOWN };
     single_observable<LearnState, RATGDO_LEARN_STATE_OBSERVED> learn_state { LearnState::UNKNOWN };
+    single_observable<BatteryState, RATGDO_BATTERY_STATE_OBSERVED> battery_state { BatteryState::UNKNOWN };
     single_observable<TtcState, RATGDO_TTC_STATE_OBSERVED> ttc_state { TtcState::TTC_UNKNOWN };
     // Seconds, as the opener reports them; TTC_SECONDS_UNKNOWN until then (and the countdown unless counting)
     single_observable<uint16_t, RATGDO_TTC_LIMIT_OBSERVED> ttc_limit { TTC_SECONDS_UNKNOWN };
@@ -322,6 +324,7 @@ public:
     void set_obstruction_publisher(void (*fn)(ObstructionState)) { this->subscribe_deferred_(this->obstruction_state, scheduler_ids::DEFER_OBSTRUCTION_STATE, fn); }
     void set_motor_publisher(void (*fn)(MotorState)) { this->subscribe_deferred_(this->motor_state, scheduler_ids::DEFER_MOTOR_STATE, fn); }
     void set_button_publisher(void (*fn)(ButtonState)) { this->subscribe_deferred_(this->button_state, scheduler_ids::DEFER_BUTTON_STATE, fn); }
+    void set_battery_charging_publisher(void (*fn)(BatteryState)) { this->subscribe_deferred_(this->battery_state, scheduler_ids::DEFER_BATTERY_STATE, fn); }
 #ifdef RATGDO_USE_ENCODER
     void set_manually_operated_publisher(void (*fn)(ManuallyOperatedState)) { this->subscribe_deferred_(this->manually_operated_state, scheduler_ids::DEFER_MANUALLY_OPERATED, fn); }
 #endif

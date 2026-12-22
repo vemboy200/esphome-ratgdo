@@ -346,6 +346,7 @@ namespace ratgdo {
             this->rx_waiting.push_back(cmd);
             this->loop_pass(millis());
         }
+        void battery_received_(const secplus2::Command& cmd);
         // Secplus2::handle_command() for the reports the harness models; Door.sp2_arrive() refuses
         // any other type, so a packet the real code would handle is never counted by mistake
         void handle_(const secplus2::Command& cmd)
@@ -357,6 +358,9 @@ namespace ratgdo {
             case secplus2::CommandType::OPENINGS:
             case secplus2::CommandType::PAIRED_DEVICES:
                 this->count_received(cmd);
+                break;
+            case secplus2::CommandType::BATTERY_STATUS:
+                this->battery_received_(cmd);
                 break;
             case secplus2::CommandType::TTC_STATE:
             case secplus2::CommandType::TTC_LIMIT:
@@ -548,6 +552,7 @@ namespace ratgdo {
         single_observable<uint8_t> paired_keypads { PAIRED_DEVICES_UNKNOWN };
         single_observable<uint8_t> paired_wall_controls { PAIRED_DEVICES_UNKNOWN };
         single_observable<uint8_t> paired_accessories { PAIRED_DEVICES_UNKNOWN };
+        single_observable<BatteryState> battery_state { BatteryState::UNKNOWN };
         // As RATGDOComponent shows them: a light or lock toggle is sent as the state it shows
         single_observable<LightState> light_state { LightState::UNKNOWN };
         single_observable<LockState> lock_state { LockState::UNKNOWN };
@@ -787,6 +792,10 @@ namespace ratgdo {
         }
     }
 #elif defined(PROTOCOL_SECPLUSV2)
+    void FakeProtocol::battery_received_(const secplus2::Command& cmd)
+    {
+        this->ratgdo_->battery_state = to_BatteryState(cmd.byte1, BatteryState::UNKNOWN);
+    }
     void FakeProtocol::door_action(DoorAction action)
     {
         // Named as it goes out: a Close queues as CLOSE, and DoorControl sends its TOGGLE fallback
@@ -1137,6 +1146,8 @@ int dc_const(const char* name)
         { "LOCK", static_cast<int>(CommandType::LOCK) },
         { "DOOR_ACTION", static_cast<int>(CommandType::DOOR_ACTION) },
         { "LIGHT", static_cast<int>(CommandType::LIGHT) },
+        { "GET_BATTERY", static_cast<int>(CommandType::GET_BATTERY) },
+        { "BATTERY_STATUS", static_cast<int>(CommandType::BATTERY_STATUS) },
         { "GET_PAIRED_DEVICES", static_cast<int>(CommandType::GET_PAIRED_DEVICES) },
         { "CLEAR_PAIRED_DEVICES", static_cast<int>(CommandType::CLEAR_PAIRED_DEVICES) },
         { "TTC_SET_LIMIT", static_cast<int>(CommandType::TTC_SET_LIMIT) },
